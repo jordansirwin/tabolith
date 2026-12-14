@@ -622,7 +622,29 @@ function render() {
 // ---------- wiring ----------
 document.getElementById('search').addEventListener('input', (e) => {
   filter = e.target.value;
+  selected.clear(); // a new query starts arrow-key navigation from the top
+  selectedGroup = null;
   render();
+});
+// Up/Down walk the visible results; Enter opens and focuses the selected one.
+document.getElementById('search').addEventListener('keydown', (e) => {
+  if (e.isComposing) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (!visibleOrder.length) return;
+    e.preventDefault();
+    const cur = selected.size === 1 ? visibleOrder.indexOf([...selected][0]) : -1;
+    let next;
+    if (cur === -1) next = e.key === 'ArrowDown' ? 0 : visibleOrder.length - 1;
+    else next = Math.max(0, Math.min(visibleOrder.length - 1, cur + (e.key === 'ArrowDown' ? 1 : -1)));
+    selectOnly(visibleOrder[next]);
+    tree.querySelector(`.row[data-id="${CSS.escape(visibleOrder[next])}"]`)?.scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter') {
+    const sel = selected.size === 1 ? [...selected][0] : null;
+    const id = visibleOrder.includes(sel) ? sel : visibleOrder[0];
+    if (!id) return;
+    e.preventDefault();
+    send({ cmd: 'open', nodeId: id });
+  }
 });
 document.getElementById('settings').addEventListener('click', async (e) => {
   e.stopPropagation(); // keep the document-level click handler from closing the new menu
