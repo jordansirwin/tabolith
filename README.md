@@ -18,7 +18,7 @@ monolith of tabs, neatly stacked into groups you name yourself.
 - ↺ **Reopen on demand.** Wake a saved tab with a double-click, revive an entire group in one go, or bring back every saved tab at once from ⚙ → *Reopen all saved tabs*.
 - 🔄 **Reload a group.** Right-click a group → Reload tabs refreshes every open tab in it.
 - 🔭 **Find a group.** Double-click a group header to jump to the browser window holding its tabs.
-- 🔎 **Search.** Find that recipe from March by title, URL, or group name. Use ↑/↓ to pick a result and Return to jump to it (Return alone opens the first match).
+- 🔎 **Search.** Find that recipe from March by title, URL, or group name. Use ↑/↓ to pick a result, ⌥↑/⌥↓ (Alt on Windows/Linux) to skip between groups, and Return to jump to it (Return alone opens the first match).
 - 💾 **Import / Export.** ⚙ → *Import/Export* saves your groups and tabs to a JSON file and loads them back (importing replaces what you have now).
 - ☁️ **Sync.** Turn on ⚙ → *Sync with Google account* to keep a copy of your groups and tabs in Chrome sync (it's a backup, not live merging between machines). Reinstall the extension and it restores your tower automatically. If the tower is too big for Chrome sync's quota (about 90KB compressed), the menu item shows an error.
 - 🚀 **Open at launch.** Turn on ⚙ → *Open when Chrome starts* and the Tabolith window appears whenever Chrome does.

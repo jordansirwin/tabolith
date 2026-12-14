@@ -626,6 +626,17 @@ document.getElementById('search').addEventListener('input', (e) => {
   selectedGroup = null;
   render();
 });
+// Index in visibleOrder of the first tab of the next group (down) or of the current
+// group, or the previous one if already on its first tab (up), like paragraph jumps.
+// Wraps around at either end.
+function groupJump(cur, down) {
+  const gid = new Map(state.nodes.map((n) => [n.id, n.groupId]));
+  const g = (i) => gid.get(visibleOrder[i]);
+  const starts = visibleOrder.map((_, i) => i).filter((i) => i === 0 || g(i) !== g(i - 1));
+  if (cur === -1) return down ? 0 : starts[starts.length - 1];
+  if (down) return starts.find((i) => i > cur) ?? 0; // wraps to the first group
+  return [...starts].reverse().find((i) => i < cur) ?? starts[starts.length - 1]; // wraps to the last
+}
 // Up/Down walk the visible results; Enter opens and focuses the selected one.
 document.getElementById('search').addEventListener('keydown', (e) => {
   if (e.isComposing) return;
@@ -633,11 +644,17 @@ document.getElementById('search').addEventListener('keydown', (e) => {
     if (!visibleOrder.length) return;
     e.preventDefault();
     const cur = selected.size === 1 ? visibleOrder.indexOf([...selected][0]) : -1;
+    const down = e.key === 'ArrowDown';
     let next;
-    if (cur === -1) next = e.key === 'ArrowDown' ? 0 : visibleOrder.length - 1;
-    else next = Math.max(0, Math.min(visibleOrder.length - 1, cur + (e.key === 'ArrowDown' ? 1 : -1)));
+    if (e.altKey) next = groupJump(cur, down); // Option/Alt: first tab of the next/previous group
+    else if (cur === -1) next = down ? 0 : visibleOrder.length - 1;
+    else next = (cur + (down ? 1 : -1) + visibleOrder.length) % visibleOrder.length; // wraps around
     selectOnly(visibleOrder[next]);
-    tree.querySelector(`.row[data-id="${CSS.escape(visibleOrder[next])}"]`)?.scrollIntoView({ block: 'nearest' });
+    const row = tree.querySelector(`.row[data-id="${CSS.escape(visibleOrder[next])}"]`);
+    // On a group's first tab, keep its header in view too (e.g. when wrapping back to the top).
+    const head = row?.previousElementSibling;
+    if (head?.classList.contains('ghead')) head.scrollIntoView({ block: 'nearest' });
+    row?.scrollIntoView({ block: 'nearest' });
   } else if (e.key === 'Enter') {
     const sel = selected.size === 1 ? [...selected][0] : null;
     const id = visibleOrder.includes(sel) ? sel : visibleOrder[0];
